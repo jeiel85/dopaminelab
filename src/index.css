@@ -7,6 +7,9 @@
     background-color: #0c0c0e;
     color: #ffffff;
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    /* 한국어 문장이 단어 중간에서 끊기지 않게(긴 영문·URL은 넘치지 않게 끊음) */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 }
 

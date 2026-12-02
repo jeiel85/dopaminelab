@@ -8,7 +8,12 @@ export default function DopamineGame() {
   const [gameState, setGameState] = useState('ready'); // 'ready', 'playing', 'gameover'
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(() => {
-    return parseInt(localStorage.getItem('dopamine_highscore') || '0', 10);
+    // 저장소가 막힌 브라우저(일부 인앱·사생활 보호 모드)에서도 게임은 열려야 한다
+    try {
+      return parseInt(localStorage.getItem('dopamine_highscore') || '0', 10) || 0;
+    } catch {
+      return 0;
+    }
   });
   const [lives, setLives] = useState(3);
   const [fever, setFever] = useState(0); // 0 to 100
@@ -174,7 +179,12 @@ export default function DopamineGame() {
                   setGameState('gameover');
                   if (g.score > highScore) {
                     setHighScore(g.score);
-                    localStorage.setItem('dopamine_highscore', g.score.toString());
+                    // 게임 루프 안이라 저장 실패로 예외가 나면 다음 프레임이 예약되지 않아 화면이 멈춘다
+                    try {
+                      localStorage.setItem('dopamine_highscore', g.score.toString());
+                    } catch {
+                      // 최고 기록은 이번 방문 동안만 유지
+                    }
                     confetti({ particleCount: 120, spread: 80 });
                   }
                   break;
@@ -408,7 +418,7 @@ export default function DopamineGame() {
           {/* Canvas */}
           <canvas
             ref={canvasRef}
-            className="w-[340px] sm:w-[380px] h-[500px] rounded-2xl cursor-crosshair border border-zinc-800/80"
+            className="w-[340px] max-w-full sm:w-[380px] h-[500px] rounded-2xl cursor-crosshair border border-zinc-800/80 touch-none"
           />
 
           {/* Ready Overlay */}
